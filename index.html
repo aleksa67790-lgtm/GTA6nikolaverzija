@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Video</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #000;
+    }
+    body { display: grid; place-items: center; }
+    video {
+      display: block; width: 100vw; height: 100dvh;
+      object-fit: contain; background: #000;
+      outline: none; user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <video id="movie" autoplay playsinline preload="auto"
+         disablepictureinpicture disableremoteplayback
+         controlslist="nodownload noplaybackrate noremoteplayback">
+    <source src="/video.mp4" type="video/mp4">
+  </video>
+  <script>
+    const video = document.getElementById('movie');
+    const endedKey = 'singleVideoFinished';
+
+    // Once completed in this tab, keep the final frame even after refresh.
+    if (sessionStorage.getItem(endedKey) === 'yes') {
+      video.addEventListener('loadedmetadata', () => {
+        video.currentTime = video.duration || 0;
+        video.pause();
+      }, { once: true });
+    } else {
+      video.addEventListener('ended', () => {
+        sessionStorage.setItem(endedKey, 'yes');
+        video.pause();
+      });
+    }
+
+    // No visible controls, seeking, context menu, or keyboard playback shortcuts.
+    video.controls = false;
+    video.addEventListener('contextmenu', e => e.preventDefault());
+    video.addEventListener('keydown', e => e.preventDefault());
+    video.addEventListener('seeking', () => {
+      if (sessionStorage.getItem(endedKey) === 'yes') {
+        video.currentTime = video.duration || 0;
+      }
+    });
+    video.play().catch(() => {
+      // Some browsers block autoplay with sound. The video remains visible,
+      // but browser policy may require the viewer to allow playback.
+    });
+  </script>
+</body>
+</html>
