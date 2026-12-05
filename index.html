@@ -14,29 +14,29 @@
 
     html, body {
       margin: 0;
-      padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #000;
+      background: black;
     }
 
     body {
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
     }
 
     video {
-      display: block;
-      width: 100%;
-      height: 100%;
+      position: absolute;
+      width: 100dvh;
+      height: 100vw;
+      max-width: none;
+      max-height: none;
       object-fit: contain;
-      background: #000;
-      outline: none;
+      transform: rotate(90deg);
+      background: black;
       border: none;
-      user-select: none;
-      -webkit-user-select: none;
+      outline: none;
     }
   </style>
 </head>
@@ -53,39 +53,33 @@
     controlslist="nodownload noplaybackrate noremoteplayback"
   >
     <source src="./video.mp4" type="video/mp4">
-    Tvoj pregledač ne podržava video.
   </video>
 
   <script>
     const video = document.getElementById("movie");
-    const endedKey = "singleVideoFinished";
+    const endedKey = "azbuntVideoFinished";
 
     video.controls = false;
-    video.disablePictureInPicture = true;
-
-    video.addEventListener("contextmenu", function(e) {
-      e.preventDefault();
-    });
 
     if (sessionStorage.getItem(endedKey) === "yes") {
-      video.addEventListener("loadedmetadata", function() {
+      video.addEventListener("loadedmetadata", () => {
         video.currentTime = video.duration;
         video.pause();
       }, { once: true });
 
     } else {
-      video.addEventListener("ended", function() {
+      video.addEventListener("ended", () => {
         sessionStorage.setItem(endedKey, "yes");
         video.pause();
       });
     }
 
-    video.addEventListener("keydown", function(e) {
+    video.addEventListener("contextmenu", e => {
       e.preventDefault();
     });
 
-    video.play().catch(function(error) {
-      console.log("Autoplay nije dozvoljen:", error);
+    video.play().catch(() => {
+      console.log("Pregledač je blokirao automatsko puštanje.");
     });
   </script>
 
