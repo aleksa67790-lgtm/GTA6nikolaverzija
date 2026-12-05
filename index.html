@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>AzBunt Video</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      outline: none;
+      border: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <video
+    id="movie"
+    autoplay
+    playsinline
+    preload="auto"
+    disablepictureinpicture
+    disableremoteplayback
+    controlslist="nodownload noplaybackrate noremoteplayback"
+  >
+    <source src="./video.mp4" type="video/mp4">
+    Tvoj pregledač ne podržava video.
+  </video>
+
+  <script>
+    const video = document.getElementById("movie");
+    const endedKey = "singleVideoFinished";
+
+    video.controls = false;
+    video.disablePictureInPicture = true;
+
+    video.addEventListener("contextmenu", function(e) {
+      e.preventDefault();
+    });
+
+    if (sessionStorage.getItem(endedKey) === "yes") {
+      video.addEventListener("loadedmetadata", function() {
+        video.currentTime = video.duration;
+        video.pause();
+      }, { once: true });
+
+    } else {
+      video.addEventListener("ended", function() {
+        sessionStorage.setItem(endedKey, "yes");
+        video.pause();
+      });
+    }
+
+    video.addEventListener("keydown", function(e) {
+      e.preventDefault();
+    });
+
+    video.play().catch(function(error) {
+      console.log("Autoplay nije dozvoljen:", error);
+    });
+  </script>
+
+</body>
+</html>
